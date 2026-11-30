@@ -1,0 +1,266 @@
+---
+// Vista ampliada de un proyecto en el cubo: la ventana de la captura crece hasta
+// ocupar la parte de arriba de la cara (16:9) y el texto sale en otra ventana debajo.
+// Repite el contenido de la tarjeta, así que queda oculta a lectores de pantalla.
+import { Image } from 'astro:assets';
+import { gallery, type Lang, type Project } from '../data/site';
+import { useTranslations } from '../i18n/ui';
+import Window from './Window.astro';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const t = useTranslations(lang);
+const slides = [project.image, ...gallery(project.slug)].filter((s) => !!s);
+const queued = project.status === 'queued';
+---
+
+<div class="peek" data-peek={project.slug} aria-hidden="true">
+  <Window title={project.domain ?? `~/proyectos/${project.slug}`} class="peek__shot">
+    <a class="peek__slides" href={project.url} target="_blank" rel="noopener noreferrer" tabindex="-1">
+      {
+        slides.map((src, i) => (
+          <Image
+            src={src}
+            alt=""
+            class:list={{ 'is-on': i === 0 }}
+            widths={[960, 1600]}
+            sizes="680px"
+            format="webp"
+            quality={80}
+            loading="lazy"
+          />
+        ))
+      }
+    </a>
+    {slides.length > 1 && <span class="peek__count">1/{slides.length}</span>}
+    {slides.length > 1 && <span class="peek__timer" />}
+  </Window>
+
+  <Window title={`~/proyectos/${project.slug}/README.md`} class="peek__info">
+    <div class="peek__body">
+      <div class="peek__head">
+        <h3 class="peek__name">{project.name}</h3>
+        <span class="peek__year">{project.year}</span>
+        <span class:list={['peek__status', queued ? 'is-queued' : 'is-online']}>
+          {queued ? t.projects.queued : t.projects.online}
+        </span>
+      </div>
+      <p class="peek__desc">{project.desc[lang]}</p>
+      <dl class="peek__meta">
+        <div><dt>{t.projects.role}</dt><dd>{project.role[lang]}</dd></div>
+        <div>
+          <dt>{t.projects.stack}</dt>
+          <dd>{project.stack.map((s) => <span class="tag">{typeof s === 'string' ? s : s[lang]}</span>)}</dd>
+        </div>
+      </dl>
+      {
+        project.url && (
+          <a class="peek__visit" href={project.url} target="_blank" rel="noopener noreferrer" tabindex="-1">
+            {t.projects.visit} {project.domain} <span class="arrow">{''}</span>
+          </a>
+        )
+      }
+    </div>
+  </Window>
+</div>
+
+<style>
+  .peek {
+    --pad: 1.25rem;
+    --bar-h: 2rem;
+    /* la cara es cuadrada y de tamaño fijo: alto de la captura = barra + 16:9 del ancho */
+    --shot-h: calc((100cqw - 2 * var(--pad)) * 9 / 16 + var(--bar-h));
+    position: absolute;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+  }
+  /* is-warm: montada pero invisible, para que las capturas carguen durante el retardo */
+  .peek.is-warm,
+  .peek.is-open {
+    display: block;
+  }
+  .peek.is-warm:not(.is-open) {
+    visibility: hidden;
+  }
+  .peek :global(.window) {
+    position: absolute;
+    left: var(--pad);
+    width: calc(100% - 2 * var(--pad));
+    pointer-events: auto;
+    box-shadow: 0 18px 48px -18px rgb(0 0 0 / 0.7);
+  }
+  .peek :global(.window::before) {
+    opacity: 1;
+  }
+  .peek :global(.window__bar) {
+    box-sizing: border-box;
+    height: var(--bar-h);
+  }
+  .peek :global(.peek__shot) {
+    top: var(--pad);
+    height: var(--shot-h);
+  }
+  .peek :global(.peek__info) {
+    top: calc(var(--pad) + var(--shot-h) + 0.9rem);
+    bottom: var(--pad);
+    opacity: 0;
+    transform: translateY(1.2rem);
+    transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .peek.is-open.is-ready :global(.peek__info) {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.08s;
+  }
+  .peek__slides {
+    position: relative;
+    display: block;
+    height: 100%;
+    background: var(--surface);
+  }
+  .peek__slides :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  .peek__slides :global(img.is-on) {
+    opacity: 1;
+  }
+  .peek__count {
+    position: absolute;
+    top: 0;
+    right: 0.8rem;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    height: var(--bar-h);
+    font-size: 0.72rem;
+    color: var(--accent);
+  }
+  /* cuenta atrás hasta la siguiente captura, pegada al borde inferior de la barra */
+  .peek__timer {
+    position: absolute;
+    top: calc(var(--bar-h) - 2px);
+    left: 0;
+    z-index: 3;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .peek__timer.is-running {
+    animation: peek-timer var(--slide-ms, 2800ms) linear forwards;
+  }
+  .peek__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    height: 100%;
+    padding: 0.8rem 1rem 0.85rem;
+    overflow: hidden;
+    background: var(--bg-alt);
+  }
+  .peek__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+  }
+  .peek__name {
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+  .peek__year {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .peek__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+    font-size: 0.72rem;
+  }
+  .peek__status::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .peek__status.is-online {
+    color: var(--accent);
+  }
+  .peek__status.is-queued {
+    color: var(--warn);
+  }
+  .peek__desc {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--fg);
+    text-wrap: pretty;
+  }
+  .peek__meta {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    font-size: 0.75rem;
+  }
+  .peek__meta div {
+    display: grid;
+    grid-template-columns: 6ch 1fr;
+    gap: 1ch;
+    align-items: center;
+  }
+  .peek__meta dt {
+    color: var(--accent);
+  }
+  .peek__meta dt::after {
+    content: ':';
+  }
+  .peek__meta dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+  }
+  .peek__meta .tag {
+    padding: 0 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    font-size: 0.68rem;
+  }
+  .peek__visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    font-size: 0.78rem;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .peek__visit .arrow {
+    transition: transform 0.3s;
+  }
+  .peek__visit:hover .arrow {
+    transform: translate(3px, -3px);
+  }
+
+  @keyframes peek-timer {
+    to {
+      transform: scaleX(1);
+    }
+  }
+</style>

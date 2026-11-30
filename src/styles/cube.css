@@ -381,9 +381,16 @@ html.cube .cube .card__desc::before {
   font-weight: 700;
   color: var(--accent);
 }
-html.cube .cube .card:hover .card__desc,
-html.cube .cube .card:focus-within .card__desc {
+/* con ratón manda la vista ampliada (peek.ts); el panel queda para el teclado */
+html.cube .cube .card:has(.card__link:focus-visible) .card__desc {
   opacity: 1;
+}
+/* con una vista ampliada abierta, la rejilla de detrás se apaga */
+html.cube .cube #proyectos .container {
+  transition: opacity 0.3s;
+}
+html.cube .cube #proyectos.is-peeking .container {
+  opacity: 0.18;
 }
 /* la ventana no sube al pasar el ratón: su borde asomaría encima del de la descripción */
 html.cube .cube .card:hover .window {

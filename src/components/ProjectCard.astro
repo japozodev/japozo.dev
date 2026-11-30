@@ -16,7 +16,7 @@ const queued = project.status === 'queued';
 const num = String(index + 1).padStart(2, '0');
 ---
 
-<article class:list={['card reveal', { 'card--queued': queued }]} style={`--delay:${index * 80}ms`}>
+<article class:list={['card reveal', { 'card--queued': queued }]} data-slug={project.slug} style={`--delay:${index * 80}ms`}>
   <Window title={project.domain ?? `~/proyectos/${project.slug}`}>
     <div class="card__media">
       {

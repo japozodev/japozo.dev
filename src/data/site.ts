@@ -1,12 +1,16 @@
 import type { ImageMetadata } from 'astro';
-import iptopografia from '../assets/projects/iptopografia.png';
-import allianz from '../assets/projects/allianz.png';
-import r2r from '../assets/projects/r2r.png';
 
 // capturas opcionales: si el archivo existe en assets/projects se usa; si no, la
 // tarjeta muestra el dominio
 const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*.{png,jpg}', { eager: true });
 const shot = (name: string) => (shots[`../assets/projects/${name}.png`] ?? shots[`../assets/projects/${name}.jpg`])?.default;
+
+// capturas extra para la vista ampliada del cubo: <slug>-2.png, <slug>-3.png...
+export const gallery = (slug: string) =>
+  Object.keys(shots)
+    .filter((k) => new RegExp(`/${slug}-\\d+\\.(png|jpg)$`).test(k))
+    .sort()
+    .map((k) => shots[k].default);
 
 export type Lang = 'es' | 'en';
 type Localized = Record<Lang, string>;
@@ -33,7 +37,7 @@ export const PROJECTS: Project[] = [
     name: 'IP Topografía',
     domain: 'iptopografia.com',
     url: 'https://iptopografia.com',
-    image: iptopografia,
+    image: shot('iptopografia'),
     year: '2025',
     status: 'online',
     desc: {
@@ -48,7 +52,7 @@ export const PROJECTS: Project[] = [
     name: 'Allianz Partner',
     domain: 'pedroalegre.es',
     url: 'https://www.pedroalegre.es/',
-    image: allianz,
+    image: shot('allianz'),
     year: '2025',
     status: 'online',
     desc: {
@@ -63,7 +67,7 @@ export const PROJECTS: Project[] = [
     name: 'R2R Consulting',
     domain: 'r2r.es',
     url: 'https://r2r.es/',
-    image: r2r,
+    image: shot('r2r'),
     year: '2025',
     status: 'online',
     desc: {
@@ -72,6 +76,21 @@ export const PROJECTS: Project[] = [
     },
     role: { es: 'Proyecto completo', en: 'End to end' },
     stack: ['WordPress', 'Elementor', 'Hosting'],
+  },
+  {
+    slug: 'vetcruzverde',
+    name: 'Cruz Verde',
+    domain: 'vetcruzverde.es',
+    url: 'https://vetcruzverde.es/',
+    image: shot('vetcruzverde'),
+    year: '2026',
+    status: 'online',
+    desc: {
+      es: 'Web nueva y trabajo SEO para una clínica veterinaria de Vigo, referente en cirugía laparoscópica. La llevé yo desde cero, del diseño a la última funcionalidad: una pastilla que dice si la clínica está abierta según su horario y efectos en JavaScript que animan la página.',
+      en: 'New site and SEO work for a veterinary clinic in Vigo, a reference in laparoscopic surgery. I took it on from scratch, from the design to the last feature: a badge that shows whether the clinic is open based on its hours, and JavaScript effects that bring the page to life.',
+    },
+    role: { es: 'Proyecto completo', en: 'End to end' },
+    stack: ['WordPress', 'Elementor', 'JavaScript', 'SEO'],
   },
   {
     slug: 'breoganocasion',

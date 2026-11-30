@@ -239,7 +239,11 @@ function initWheel() {
       if ((e.target as Element).closest('.dock')) return;
       // una lista con scroll dentro de la cara (proyectos) se desplaza primero; el
       // cubo solo gira cuando ya está en el tope
-      const list = swipe ? null : (e.target as Element).closest<HTMLElement>('.projects');
+      // (sobre una vista ampliada cuenta como la lista de debajo: peek.ts la desplaza)
+      const target = e.target as Element;
+      const list = swipe
+        ? null
+        : (target.closest<HTMLElement>('.projects') ?? target.closest('.peeks')?.parentElement?.querySelector<HTMLElement>('.projects'));
       if (list && list.scrollHeight > list.clientHeight + 1) {
         const atEdge = e.deltaY > 0 ? list.scrollTop + list.clientHeight >= list.scrollHeight - 2 : list.scrollTop <= 0;
         if (!atEdge) return void (last = performance.now());
