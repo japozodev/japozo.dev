@@ -48,6 +48,13 @@ const queued = project.status === 'queued';
         <span class:list={['peek__status', queued ? 'is-queued' : 'is-online']}>
           {queued ? t.projects.queued : t.projects.online}
         </span>
+        {
+          project.url && (
+            <a class="peek__visit" href={project.url} target="_blank" rel="noopener noreferrer" tabindex="-1">
+              {t.projects.visit} <span class="arrow">{''}</span>
+            </a>
+          )
+        }
       </div>
       <p class="peek__desc">{project.desc[lang]}</p>
       <dl class="peek__meta">
@@ -57,13 +64,6 @@ const queued = project.status === 'queued';
           <dd>{project.stack.map((s) => <span class="tag">{typeof s === 'string' ? s : s[lang]}</span>)}</dd>
         </div>
       </dl>
-      {
-        project.url && (
-          <a class="peek__visit" href={project.url} target="_blank" rel="noopener noreferrer" tabindex="-1">
-            {t.projects.visit} {project.domain} <span class="arrow">{''}</span>
-          </a>
-        )
-      }
     </div>
   </Window>
 </div>
@@ -245,9 +245,8 @@ const queued = project.status === 'queued';
   .peek__visit {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-top: auto;
-    font-size: 0.78rem;
+    gap: 0.4rem;
+    font-size: 0.72rem;
     color: var(--accent);
     text-decoration: none;
   }

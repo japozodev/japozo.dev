@@ -56,9 +56,9 @@ const TXT = {
       ['reboot', 'reinicia el sistema'],
       ['history · date · clear', 'lo de siempre'],
     ],
-    whoami: 'pozo, desarrollador web en Gijón. 20 años de técnico de seguridad y sistemas; ahora, del briefing al servidor.',
+    whoami: 'pozo, desarrollador web en Gijón. Del cable al código.',
     readme:
-      'Diseño, desarrollo y pongo en producción webs en WordPress y Astro.\nAntes pasé 20 años como técnico de seguridad y sistemas, diez de encargado.\nAhora trabajo como desarrollador web en @Kewo.',
+      'Webs cuidadas y memorables, desde el diseño hasta el servidor.\nAntes, 20 años montando instalaciones de seguridad y sistemas, de la cámara al rack.\nAhora, desarrollador web en @Kewo.',
     themes: 'Temas disponibles (usa: tema &lt;nombre&gt;):',
     themeSet: (t: string) => `Tema cambiado a <span class="ok">${t}</span>.`,
     themeBad: (t: string) => `tema: '${t}' no existe.`,
@@ -99,9 +99,9 @@ const TXT = {
       ['reboot', 'restart the system'],
       ['history · date · clear', 'the usual'],
     ],
-    whoami: 'pozo, web developer in Gijón, Spain. 20 years as a security and systems tech; now, from brief to server.',
+    whoami: 'pozo, web developer in Gijón, Spain. From cable to code.',
     readme:
-      "I design, build and ship WordPress and Astro websites.\nBefore that, 20 years as a security and systems technician, ten as a supervisor.\nI'm currently a web developer at @Kewo.",
+      'Polished, memorable websites, from design to server.\nBefore that, 20 years building security and systems installations, from the camera to the rack.\nNow, web developer at @Kewo.',
     themes: 'Available themes (use: theme &lt;name&gt;):',
     themeSet: (t: string) => `Theme switched to <span class="ok">${t}</span>.`,
     themeBad: (t: string) => `theme: '${t}' not found.`,

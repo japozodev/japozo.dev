@@ -29,6 +29,8 @@ export interface Project {
   role: Localized;
   /** etiquetas; las que cambian con el idioma van localizadas */
   stack: (string | Localized)[];
+  /** versión corta del stack para la tarjeta pequeña; la vista ampliada muestra `stack` entero */
+  cardStack?: (string | Localized)[];
 }
 
 export const PROJECTS: Project[] = [
@@ -38,14 +40,15 @@ export const PROJECTS: Project[] = [
     domain: 'iptopografia.com',
     url: 'https://iptopografia.com',
     image: shot('iptopografia'),
-    year: '2025',
+    year: '2026',
     status: 'online',
     desc: {
-      es: 'Web de una empresa de topografía asturiana: levantamientos, láser escáner y gestión catastral. Llegó por el Kit Digital, pero se hizo un proyecto a medida.',
-      en: 'Site for an Asturian land surveying firm: surveys, laser scanning and land registry work. It came through Kit Digital, but it became a custom-built project.',
+      es: 'Una empresa asturiana de topografía con servicios muy técnicos (levantamientos, escáner láser, gestión catastral) que tenía que explicárselos a clientes que no son del sector. La web los ordena por servicio, con lenguaje claro y sus trabajos a la vista. Hecha en WordPress a medida, con animaciones y detalles cuidados como la intro y la 404.',
+      en: 'An Asturian land surveying firm with highly technical services (surveys, laser scanning, land registry) that needed to explain them to clients outside the trade. The site organises them by service, in plain language and with their work on show. Custom-built on WordPress, with animations and carefully crafted details like the intro and the 404.',
     },
     role: { es: 'Proyecto completo', en: 'End to end' },
-    stack: ['WordPress', 'Elementor', 'SEO'],
+    stack: ['WordPress', 'Elementor', 'Hosting', 'SEO'],
+    cardStack: ['WordPress', 'Hosting', 'SEO'],
   },
   {
     slug: 'allianz',
@@ -53,14 +56,15 @@ export const PROJECTS: Project[] = [
     domain: 'pedroalegre.es',
     url: 'https://www.pedroalegre.es/',
     image: shot('allianz'),
-    year: '2025',
+    year: '2026',
     status: 'online',
     desc: {
-      es: 'Web para una agencia de Allianz en Gijón. Una ayuda del Kit Digital que no se quedó en lo mínimo: pensada y montada sección a sección.',
-      en: "Site for an Allianz agency in Gijón. A Kit Digital grant that didn't settle for the bare minimum: planned and built section by section.",
+      es: 'Una agencia de Allianz en Asturias, de seguros e inversiones, que quería una web con personalidad y lejos de la típica de aseguradora. La portada rompe el scroll de siempre con un recorrido en Z y da entrada propia a inversores, particulares y empresas, con un formulario de presupuesto que cambia según el seguro.',
+      en: 'An Allianz agency in Asturias, covering insurance and investments, that wanted a site with personality, far from the usual insurer website. The home page breaks the usual scroll with a Z-shaped path and gives investors, individuals and businesses their own way in, with a quote form that changes depending on the insurance.',
     },
     role: { es: 'Proyecto completo', en: 'End to end' },
-    stack: ['WordPress', 'Elementor', 'SEO'],
+    stack: ['WordPress', 'Elementor', 'JavaScript', 'Hosting', 'SEO'],
+    cardStack: ['WordPress', 'JavaScript', 'SEO'],
   },
   {
     slug: 'r2r',
@@ -68,14 +72,15 @@ export const PROJECTS: Project[] = [
     domain: 'r2r.es',
     url: 'https://r2r.es/',
     image: shot('r2r'),
-    year: '2025',
+    year: '2026',
     status: 'online',
     desc: {
-      es: 'Web de una consultoría inmobiliaria: compraventa, alquiler, reformas e inversión. Salió del Kit Digital, pero con el mimo de un proyecto propio, y se nota al navegarla.',
-      en: 'Site for a property consultancy: sales, rentals, renovations and investment. It came out of Kit Digital, but with the care of a project of my own, and it shows as you browse it.',
+      es: 'Una consultoría inmobiliaria de Gijón, Oviedo y Santander que abarca mucho: alquiler turístico, compraventa, reformas e inversión. El reto era ordenarlo sin que pareciera un catálogo: los servicios se agrupan en gestión e inversión y se apilan en tarjetas al hacer scroll, el detalle que le da personalidad. Abre con una precarga animada.',
+      en: 'A property consultancy in Gijón, Oviedo and Santander that covers a lot: holiday rentals, sales, renovations and investment. The challenge was to organise it without it feeling like a catalogue: services are grouped into management and investment and stack up as cards while you scroll, the touch that gives it personality. It opens with an animated preloader.',
     },
     role: { es: 'Proyecto completo', en: 'End to end' },
-    stack: ['WordPress', 'Elementor', 'Hosting'],
+    stack: ['WordPress', 'Elementor', 'JavaScript', 'Hosting', 'SEO'],
+    cardStack: ['WordPress', 'JavaScript', 'SEO'],
   },
   {
     slug: 'vetcruzverde',
@@ -86,11 +91,12 @@ export const PROJECTS: Project[] = [
     year: '2026',
     status: 'online',
     desc: {
-      es: 'Web nueva y trabajo SEO para una clínica veterinaria de Vigo, referente en cirugía laparoscópica. La llevé yo desde cero, del diseño a la última funcionalidad: una pastilla que dice si la clínica está abierta según su horario y efectos en JavaScript que animan la página.',
-      en: 'New site and SEO work for a veterinary clinic in Vigo, a reference in laparoscopic surgery. I took it on from scratch, from the design to the last feature: a badge that shows whether the clinic is open based on its hours, and JavaScript effects that bring the page to life.',
+      es: 'Una clínica veterinaria de Vigo, referente en cirugía laparoscópica, que quería una web nueva que transmitiera cercanía y un equipo que nunca deja de actualizarse. Diseño propio y distintivo, con detalles a medida: un aviso de abierto o cerrado según su horario, tarjetas que se despliegan y tooltips. La migramos a su servidor y seguimos con ella: SEO y mejoras mes a mes.',
+      en: 'A veterinary clinic in Vigo, a reference in laparoscopic surgery, that wanted a new site conveying warmth and a team that never stops keeping up to date. An original, distinctive design with custom touches: an open or closed notice based on its hours, expandable cards and tooltips. We migrated it to their server and still look after it: SEO and improvements month by month.',
     },
-    role: { es: 'Proyecto completo', en: 'End to end' },
-    stack: ['WordPress', 'Elementor', 'JavaScript', 'SEO'],
+    role: { es: 'Proyecto completo y mantenimiento', en: 'End to end and maintenance' },
+    stack: ['WordPress', 'Elementor', 'JavaScript', 'Hosting', 'SEO'],
+    cardStack: ['WordPress', 'JavaScript', 'SEO'],
   },
   {
     slug: 'breoganocasion',
@@ -101,11 +107,12 @@ export const PROJECTS: Project[] = [
     year: '2026',
     status: 'online',
     desc: {
-      es: 'Portal de venta de coches de segunda mano. Empezó como un proyecto coral y sigue siendo un trabajo de equipo. Mi parte: darle forma, funcionalidades del panel de administración, la integración de los formularios con el CRM y el mantenimiento. La 404, una pista de coches sin fin, también es mía.',
-      en: 'Used car sales portal. It started as a joint effort and is still teamwork. My part: shaping it, features for the admin panel, the form integration with the CRM and the maintenance. The 404, an endless toy car track, is mine too.',
+      es: 'Portal de coches de segunda mano en Laravel y Livewire, hecho en equipo. Mi parte: funcionalidades del panel de administración, conectar formularios, tasaciones y reservas con el CRM de ventas, las landings de las campañas de marketing y una revisión a fondo de la versión móvil. La 404, un simulador de conducción de juguete, también es mía.',
+      en: 'Used car portal built with Laravel and Livewire as a team. My part: features for the admin panel, connecting forms, trade-in valuations and bookings to the sales CRM, the landing pages for marketing campaigns and a thorough review of the mobile version. The 404, a toy driving simulator, is mine too.',
     },
-    role: { es: 'Desarrollo y mantenimiento', en: 'Development and maintenance' },
-    stack: ['Laravel', 'Livewire', 'CRM'],
+    role: { es: 'Back, front y mantenimiento', en: 'Back end, front end and maintenance' },
+    stack: ['Laravel', 'Livewire', 'Tailwind', 'CRM'],
+    cardStack: ['Laravel', 'Livewire', 'CRM'],
   },
   {
     slug: 'japozo',
@@ -116,8 +123,8 @@ export const PROJECTS: Project[] = [
     year: '2026',
     status: 'online',
     desc: {
-      es: 'Este portfolio: un escritorio Linux con un cubo de workspaces al estilo Compiz, una terminal que funciona y una versión móvil que gira al deslizar. Astro, CSS 3D y JavaScript.',
-      en: 'This portfolio: a Linux desktop with a Compiz-style workspace cube, a working terminal and a mobile version that spins as you swipe. Astro, 3D CSS and JavaScript.',
+      es: 'Este portfolio. El reto era enseñar cómo trabajo, no contarlo: un escritorio Linux con un cubo de workspaces al estilo Compiz, una terminal que funciona de verdad, una versión móvil que gira al deslizar y una 404 que es un laberinto en 3D. Sin plantillas ni librerías de animación.',
+      en: "This portfolio. The challenge was to show how I work, not to tell it: a Linux desktop with a Compiz-style workspace cube, a terminal that really works, a mobile version that spins as you swipe and a 404 that's a 3D maze. No templates or animation libraries.",
     },
     role: { es: 'Idea, diseño y desarrollo', en: 'Concept, design and development' },
     stack: ['Astro', 'CSS 3D', 'JavaScript'],
@@ -163,7 +170,7 @@ export const GITGRAPH: { graph: string; hash?: string; refs?: string; msg?: Loca
     graph: '| * ',
     hash: '7d3e9a1',
     refs: 'desarrollo-web',
-    msg: { es: 'feat: prácticas en @Kewo', en: 'feat: internship at @Kewo' },
+    msg: { es: 'feat: prácticas en @Kewo, y me contratan', en: 'feat: internship at @Kewo, and they hire me' },
   },
   {
     graph: '| * ',
@@ -173,21 +180,21 @@ export const GITGRAPH: { graph: string; hash?: string; refs?: string; msg?: Loca
   {
     graph: '* | ',
     hash: 'c5a1d9e',
-    msg: { es: 'chore: encargado, padre y estudiante, todo simultáneamente', en: 'chore: supervisor, dad and student, all at the same time' },
+    msg: { es: 'chore: obras de día, código de noche y padre a jornada completa', en: 'chore: site work by day, code by night and full-time dad' },
   },
   { graph: '|/' },
   {
     graph: '* ',
     hash: '5e8d1ec',
-    msg: { es: 'feat: 10 años de encargado en Viserco Seguridad', en: 'feat: 10 years as supervisor at Viserco Seguridad' },
+    msg: { es: 'feat: obras, clientes y presupuestos en Viserco', en: 'feat: jobs, clients and quotes at Viserco' },
   },
   {
     graph: '* ',
     hash: '0000001',
     refs: 'tag: v1.0',
     msg: {
-      es: 'init: 10 años departamento sistemas en Desecom Seguridad (León)',
-      en: 'init: 10 years, systems department at Desecom Seguridad (León)',
+      es: 'init: cámaras, alarmas y racks en Desecom (León)',
+      en: 'init: cameras, alarms and racks at Desecom (León)',
     },
   },
 ];
