@@ -23,7 +23,10 @@ const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\
             <div class="row">
               <dt><span aria-hidden="true">{''}</span> {t.contact.email}</dt>
               <dd>
-                <a id="email-link" href="#contacto" class="email" data-label={t.contact.reveal}>[ {t.contact.reveal} ]</a>
+                <span class="email-wrap">
+                  <a id="email-link" href="#contacto" class="email" data-label={t.contact.reveal} aria-describedby="email-hint">[ {t.contact.reveal} ]</a>
+                  <span id="email-hint" class="hint" role="tooltip">{t.contact.revealHint}</span>
+                </span>
                 <button type="button" id="copy-btn" class="copy" data-ok={t.contact.copied} data-err={t.contact.copyError} data-done={t.contact.copyDone}>
                   <span class="copy__icon" aria-hidden="true">{''}</span> <span class="copy__label">{t.contact.copy}</span>
                 </button>
@@ -91,6 +94,51 @@ const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\
   .row a:hover {
     color: var(--accent);
     background-size: 100% 1px;
+  }
+  /* Aviso antispam al pasar por "mostrar"; desaparece al revelar el correo o con Escape */
+  .email-wrap {
+    position: relative;
+  }
+  .hint {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    z-index: 2;
+    width: max-content;
+    max-width: min(32ch, 80vw);
+    margin-bottom: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--accent);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--fg);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    overflow-wrap: normal;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 4px;
+    transition: opacity 0.2s, translate 0.2s, visibility 0s 0.2s;
+  }
+  /* puente invisible para poder llevar el ratón hasta el aviso sin que se cierre */
+  .hint::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 -0.6rem;
+  }
+  .email-wrap:is(:hover, :focus-within):not(.is-dismissed) .hint {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition-delay: 0.25s, 0.25s, 0s;
+  }
+  .email-wrap:has(.email[data-revealed]) .hint {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hint {
+      translate: none;
+    }
   }
   .copy {
     display: inline-flex;
@@ -164,7 +212,16 @@ const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\
     link.href = `mailto:${mail}`;
     link.textContent = mail;
     link.dataset.revealed = 'true';
+    link.removeAttribute('aria-describedby');
   };
+
+  // Escape cierra el aviso sin mover el ratón ni el foco; vuelve a salir en la siguiente visita
+  const wrap = link?.parentElement;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && wrap?.matches(':hover, :focus-within')) wrap.classList.add('is-dismissed');
+  });
+  wrap?.addEventListener('pointerleave', () => wrap.classList.remove('is-dismissed'));
+  link?.addEventListener('blur', () => wrap?.classList.remove('is-dismissed'));
 
   link?.addEventListener('click', (e) => {
     if (!link.dataset.revealed) {

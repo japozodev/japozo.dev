@@ -5,7 +5,7 @@ export const LANGS: Lang[] = ['es', 'en'];
 export const ui = {
   es: {
     meta: {
-      title: 'Pozo · Desarrollador web en Gijón',
+      title: 'japozo.dev | José A. Pozo González · Desarrollo web',
       description:
         'Portfolio de J. A. Pozo, desarrollador web en Gijón. Webs cuidadas y memorables, desde el diseño hasta el servidor. Del cable al código.',
     },
@@ -67,6 +67,7 @@ export const ui = {
       lead: 'Esto es lo que hago y cómo lo hago. Si quieres saber más o contactar conmigo, aquí me tienes.',
       email: 'email',
       reveal: 'mostrar',
+      revealHint: 'No es que no me fíe de ti, es que estoy harto de que los bots me llenen el correo de spam.',
       copy: 'copiar',
       copyDone: 'copiado',
       copied: 'email copiado al portapapeles',
@@ -77,7 +78,7 @@ export const ui = {
   },
   en: {
     meta: {
-      title: 'Pozo · Web Developer in Gijón, Spain',
+      title: 'japozo.dev | José A. Pozo González · Web development',
       description:
         'Portfolio of J. A. Pozo, web developer based in Gijón, Spain. Polished, memorable websites, from design to server. From cable to code.',
     },
@@ -138,6 +139,7 @@ export const ui = {
       lead: 'This is what I do and how I do it. If you want to know more or get in touch, here I am.',
       email: 'email',
       reveal: 'reveal',
+      revealHint: "It's not that I don't trust you, I'm just tired of bots filling my inbox with spam.",
       copy: 'copy',
       copyDone: 'copied',
       copied: 'email copied to clipboard',
