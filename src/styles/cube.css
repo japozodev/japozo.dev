@@ -34,23 +34,29 @@ html.cube #main {
   overflow: clip;
   background: var(--bg);
 }
-/* el escritorio de detrás del cubo: liso, con scanlines de monitor CRT y una
-   franja de refresco que baja despacio */
+/* el escritorio de detrás del cubo: liso, con scanlines de monitor CRT (::before) y
+   una franja de refresco que baja despacio (::after) */
 html.cube #main::before {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(transparent, color-mix(in srgb, var(--accent) 9%, transparent) 85%, transparent) 0 0 / 100% 9rem no-repeat,
-    repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--accent) 8%, transparent) 3px 4px);
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--accent) 8%, transparent) 3px 4px);
+}
+html.cube #main::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 9rem;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 9%, transparent) 85%, transparent);
   animation: refresh 7s linear infinite;
 }
 @keyframes refresh {
   from {
-    background-position: 0 -9rem, 0 0;
+    transform: translateY(-9rem);
   }
   to {
-    background-position: 0 100vh, 0 0;
+    transform: translateY(100vh);
   }
 }
 html.cube .stage {

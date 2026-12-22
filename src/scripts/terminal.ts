@@ -6,6 +6,7 @@ import { crab } from './crab';
 import { goToSection, spinCube } from './workspaces';
 import { cava, cmatrix } from './effects';
 import { hyprctl } from './hyprctl';
+import { aboutText, findProject, isFile, listFiles, projects, type ProjectFile } from './files';
 
 
 const BOOT_LINES = [
@@ -43,8 +44,9 @@ const TXT = {
     help: [
       ['help', 'muestra esta ayuda'],
       ['whoami · fastfetch', 'quién soy'],
-      ['ls · cat bio.txt', 'lista el contenido y lee la bio'],
-      ['cd <sección>', 'ir a proyectos, sobre-mi, contacto'],
+      ['ls · cd · pwd', 'muévete por proyectos, sobre-mi y contacto'],
+      ['cat <fichero>', 'lee bio.txt o la ficha de un proyecto'],
+      ['open <proyecto>', 'abre la web de un proyecto'],
       ['email · github · linkedin', 'contacto'],
       ['tema [nombre]', 'cambia el tema de colores'],
       ['kitty', 'abre otra terminal en el mosaico'],
@@ -54,6 +56,7 @@ const TXT = {
       ['lang en', 'switch to English'],
       ['404', 'piérdete en la página que no existe'],
       ['reboot', 'reinicia el sistema'],
+      ['vim', 'tú sabrás'],
       ['history · date · clear', 'lo de siempre'],
     ],
     whoami: 'pozo, desarrollador web en Gijón. Del cable al código.',
@@ -78,6 +81,24 @@ const TXT = {
     cubeOff: 'cube: la pantalla es demasiado pequeña para el cubo.',
     rebootKitty: 'reboot: hazlo desde la terminal principal.',
     notFoundPage: 'Entrando en el laberinto...',
+    noFile: (cmd: string, f: string) => `${cmd}: ${f}: no existe el fichero o el directorio`,
+    isDir: (f: string) => `cat: ${f}: es un directorio`,
+    catEmpty: 'miau',
+    topDir: 'Más arriba no hay nada: esto es mi casa.',
+    openUsage: 'uso: open &lt;proyecto&gt;. Con <span class="ok">ls proyectos</span> los ves todos.',
+    project: { role: 'rol', stack: 'stack' },
+    contactFile: '#!/bin/sh\n# sin formularios ni robots: me escribes y te contesto yo\nemail || linkedin',
+    manEmpty: '¿Qué página de manual quieres?\nPrueba con <span class="ok">man pozo</span>.',
+    manNone: (c: string) => `No hay ninguna página de manual para ${c}. Aquí se aprende rompiendo cosas.`,
+    manPozo:
+      '<b>POZO(1)</b>  Manual del usuario  <b>POZO(1)</b>\n\n<b>NOMBRE</b>\n  pozo: hace webs y se queda a\n  cuidarlas\n\n<b>SINOPSIS</b>\n  pozo [opciones] proyecto\n\n<b>OPCIONES</b>\n  <span class="ok">--cafe</span>\n    obligatoria antes de las 10\n  <span class="ok">--urgente</span>\n    los viernes se ignora\n  <span class="ok">--es-un-momento</span>\n    equivale a tres días\n\n<b>ERRORES CONOCIDOS</b>\n  Se entretiene demasiado con las 404',
+    vimOpen: '~\n~       VIM - Vi MEJORADO\n~\n~  :q para salir (o eso dicen)\n~',
+    vimTries: [
+      'E37: hay cambios sin guardar. Los que has hecho intentando salir.',
+      'E492: buen intento. Hay gente aquí dentro desde 2009 y ya se turnan para el café.',
+      'Anda, sal, que te abro yo la puerta. Vuelve cuando quieras.',
+    ],
+    nano: 'nano: aquí se viene a sufrir. Prueba con <span class="ok">vim</span>.',
   },
   en: {
     welcome: 'Welcome to <b>japozo.dev</b>. Type <span class="ok">help</span> to list the commands.',
@@ -86,8 +107,9 @@ const TXT = {
     help: [
       ['help', 'show this help'],
       ['whoami · fastfetch', 'who I am'],
-      ['ls · cat bio.txt', 'list contents and read the bio'],
-      ['cd <section>', 'go to projects, about, contact'],
+      ['ls · cd · pwd', 'move around proyectos, sobre-mi and contacto'],
+      ['cat <file>', 'read bio.txt or a project file'],
+      ['open <project>', 'open the website of a project'],
       ['email · github · linkedin', 'contact'],
       ['theme [name]', 'change the colour theme'],
       ['kitty', 'open another terminal in the tiling'],
@@ -97,6 +119,7 @@ const TXT = {
       ['lang es', 'cambiar a español'],
       ['404', 'get lost in the page that is not there'],
       ['reboot', 'restart the system'],
+      ['vim', 'at your own risk'],
       ['history · date · clear', 'the usual'],
     ],
     whoami: 'pozo, web developer in Gijón, Spain. From cable to code.',
@@ -121,6 +144,24 @@ const TXT = {
     cubeOff: 'cube: the screen is too small for the cube.',
     rebootKitty: 'reboot: run it from the main terminal.',
     notFoundPage: 'Entering the maze...',
+    noFile: (cmd: string, f: string) => `${cmd}: ${f}: no such file or directory`,
+    isDir: (f: string) => `cat: ${f}: is a directory`,
+    catEmpty: 'meow',
+    topDir: 'Nothing further up: this is my home.',
+    openUsage: 'usage: open &lt;project&gt;. Run <span class="ok">ls proyectos</span> to see them all.',
+    project: { role: 'role', stack: 'stack' },
+    contactFile: '#!/bin/sh\n# no forms, no bots: you write, I answer\nemail || linkedin',
+    manEmpty: 'What manual page do you want?\nTry <span class="ok">man pozo</span>.',
+    manNone: (c: string) => `No manual entry for ${c}. Here we learn by breaking things.`,
+    manPozo:
+      '<b>POZO(1)</b>     User Manual     <b>POZO(1)</b>\n\n<b>NAME</b>\n  pozo: builds websites and sticks\n  around to look after them\n\n<b>SYNOPSIS</b>\n  pozo [options] project\n\n<b>OPTIONS</b>\n  <span class="ok">--coffee</span>\n    required before 10 am\n  <span class="ok">--urgent</span>\n    ignored on Friday afternoons\n  <span class="ok">--quick-one</span>\n    same as three days\n\n<b>BUGS</b>\n  Spends far too long on 404 pages',
+    vimOpen: '~\n~       VIM - Vi IMproved\n~\n~  :q to exit (or so they say)\n~',
+    vimTries: [
+      'E37: no write since last change. The changes you made while trying to leave.',
+      'E492: nice try. Some people have been in here since 2009 and take turns making coffee.',
+      "Go on, I'll get the door for you. Come back any time.",
+    ],
+    nano: 'nano: we come here to suffer. Try <span class="ok">vim</span>.',
   },
 };
 
@@ -141,7 +182,7 @@ const SECTIONS: Record<string, string> = {
 const sectionFor = (name: string) => (Object.hasOwn(SECTIONS, name) ? SECTIONS[name] : undefined);
 
 const COMMANDS = [
-  'help', 'whoami', 'fastfetch', 'ls', 'cat bio.txt', 'cd', 'email', 'github', 'linkedin',
+  'help', 'whoami', 'fastfetch', 'ls', 'cat bio.txt', 'cd', 'pwd', 'open', 'man pozo', 'vim', 'uname -a', 'email', 'github', 'linkedin',
   'tema', 'theme', 'kitty', 'cube', 'cmatrix', 'cava', 'hyprctl', 'lang', 'history', 'date', 'clear',
   'sudo hire-me', 'exit', 'reboot', '404', 'proyectos', 'projects', 'contacto', 'contact', 'sobre-mi', 'about', 'echo',
 ];
@@ -176,6 +217,10 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const history: string[] = [];
   let histIdx = 0;
+  // carpeta actual: '' es la raíz (~) o el id de una sección
+  let cwd = '';
+  // intentos de salir de vim; null si no está abierto
+  let vimTries: number | null = null;
   let skipBoot = false;
   // efecto a pantalla completa en curso (cmatrix, cava); se para con cualquier tecla
   let stopEffect: (() => void) | null = null;
@@ -195,8 +240,71 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
     return line;
   };
 
+  const cwdLabel = () => (cwd ? `~/${cwd}` : '~');
+  const setCwd = (dir: string) => {
+    cwd = dir;
+    form.querySelector('.seg--path')!.textContent = cwdLabel();
+  };
+
+  // carpeta a la que apunta una ruta ('' es la raíz); undefined si no existe
+  const resolveDir = (path: string) => {
+    const parts = /^[~/]/.test(path) || !cwd ? [] : [cwd];
+    for (const part of path.toLowerCase().replace(/^~/, '').split('/')) {
+      if (part === '..') parts.pop();
+      else if (part && part !== '.') parts.push(part);
+    }
+    if (!parts.length) return '';
+    const section = parts.length === 1 ? sectionFor(parts[0]) : undefined;
+    return section === 'inicio' ? '' : section;
+  };
+
+  const link = (url: string, label = url) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+
+  const ls = (path: string) => {
+    const dir = resolveDir(path);
+    if (dir === undefined) return print(T.noFile('ls', esc(path)), 'c-danger');
+    if (dir === 'proyectos') return print(projects().map((p) => link(p.url, `${p.slug}.md`)).join('  '));
+    const folders = dir ? [] : ['proyectos', 'sobre-mi', 'contacto'].map((d) => `<a href="#${d}">${d}/</a>`);
+    return print([...folders, ...listFiles(dir)].join('  '));
+  };
+
+  const projectHtml = (p: ProjectFile) =>
+    `<span class="ok"># ${esc(p.name)}</span>\n${link(p.url)}\n\n${esc(p.desc)}\n\n<span class="ok">${T.project.role}:</span> ${esc(p.role)}\n<span class="ok">${T.project.stack}:</span> ${esc(p.stack)}`;
+
+  const cat = (path: string) => {
+    if (!path) return print(T.catEmpty);
+    if (resolveDir(path) !== undefined) return print(T.isDir(esc(path)), 'c-danger');
+    if (isFile(path, 'bio.txt') || isFile(path, 'bio')) return print(T.readme);
+    if (isFile(path, 'sobre-mi.md')) return print(esc(aboutText()));
+    if (isFile(path, 'contacto.sh')) return print(T.contactFile);
+    const project = findProject(path);
+    return project ? print(projectHtml(project)) : print(T.noFile('cat', esc(path)), 'c-danger');
+  };
+
+  const open = (path: string) => {
+    if (!path) return print(T.openUsage);
+    const project = findProject(path);
+    if (!project) return print(T.noFile('open', esc(path)), 'c-danger');
+    print(`${T.opening(esc(project.name))} ${link(project.url)}`, 'c-muted');
+    window.open(project.url, '_blank', 'noopener');
+  };
+
+  const man = (page: string) => {
+    if (!page) return print(T.manEmpty);
+    return print(page.toLowerCase() === 'pozo' ? T.manPozo : T.manNone(esc(page)));
+  };
+
+  // con vim abierto da igual lo que se escriba: al tercer intento deja salir
+  const vimInput = (cmdline: string) => {
+    print(esc(cmdline));
+    const n = vimTries ?? 0;
+    const last = n === T.vimTries.length - 1;
+    print(T.vimTries[n], last ? 'c-accent' : 'c-danger');
+    vimTries = last ? null : n + 1;
+  };
+
   const promptHtml = (cmd: string) =>
-    `<span class="prompt"><span class="seg seg--os">pozo</span><span class="seg seg--path">~</span><span class="seg-end"></span></span> ${esc(cmd)}`;
+    `<span class="prompt"><span class="seg seg--os">pozo</span><span class="seg seg--path">${cwdLabel()}</span><span class="seg-end"></span></span> ${esc(cmd)}`;
 
   // fastfetch: la salida se renderiza en el servidor dentro de <template id="ff-tpl">
   const fastfetch = () => {
@@ -237,6 +345,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
 
   const exec = (raw: string) => {
     const cmdline = raw.trim();
+    if (vimTries !== null) return vimInput(cmdline);
     print(promptHtml(cmdline));
     if (!cmdline) return;
     history.push(cmdline);
@@ -263,14 +372,34 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
       case 'neofetch':
         return print(T.neofetch);
       case 'ls':
-        return print(['proyectos', 'sobre-mi', 'contacto'].map((d) => `<a href="#${d}">${d}/</a>`).join('  ') + '  bio.txt');
+        return ls(args.filter((a) => !a.startsWith('-')).join(' '));
       case 'cat':
-        return /^bio/.test(arg) ? print(T.readme) : print(`cat: ${esc(arg || '')}: No such file or directory`, 'c-danger');
+        return cat(arg);
+      case 'open':
+      case 'xdg-open':
+        return open(arg);
+      case 'pwd':
+        return print(`/home/pozo${cwd && `/${cwd}`}`);
+      case 'uname':
+        return print(arg ? 'Linux japozo 6.12.4 #27 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux' : 'Linux');
+      case 'man':
+        return man(arg);
+      case 'vi':
+      case 'vim':
+      case 'nvim':
+        vimTries = 0;
+        return print(T.vimOpen, 'c-info');
+      case 'nano':
+        return print(T.nano);
+      case './contacto.sh':
+        return goTo('contacto');
       case 'cd': {
-        const target = sectionFor(arg.replace(/\/$/, '').toLowerCase() || '~');
-        if (!target) return print(T.cdBad(esc(arg)), 'c-danger');
-        print(T.going(esc(arg || '~')), 'c-muted');
-        return goTo(target);
+        const target = resolveDir(arg || '~');
+        if (target === undefined) return print(T.cdBad(esc(arg)), 'c-danger');
+        if (!target && !cwd && arg.startsWith('..')) return print(T.topDir);
+        setCwd(target);
+        print(T.going(target), 'c-muted');
+        return goTo(target || 'inicio');
       }
       case 'email': {
         const mail = getEmail();
@@ -467,8 +596,16 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
       if (!v) return;
       e.preventDefault();
       const [first, ...rest] = v.split(' ');
-      if (rest.length && (first === 'cd' || first === 'tema' || first === 'theme')) {
-        const pool = first === 'cd' ? Object.keys(SECTIONS) : THEMES.map((t) => t.id);
+      const pools: Record<string, () => string[]> = {
+        cd: () => Object.keys(SECTIONS),
+        ls: () => Object.keys(SECTIONS),
+        cat: () => ['', 'proyectos', 'sobre-mi', 'contacto'].flatMap(listFiles),
+        open: () => projects().map((p) => p.slug),
+        tema: () => THEMES.map((t) => t.id),
+        theme: () => THEMES.map((t) => t.id),
+      };
+      if (rest.length && Object.hasOwn(pools, first)) {
+        const pool = pools[first]();
         const hit = pool.find((p) => p.startsWith(rest.join(' ')));
         if (hit) input.value = `${first} ${hit}`;
       } else {

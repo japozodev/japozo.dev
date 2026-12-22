@@ -1,4 +1,4 @@
-# japozo.dev (Plesk: nginx delante de Apache)
+# japozo.dev
 
 ErrorDocument 404 /404.html
 
@@ -10,6 +10,14 @@ RewriteRule ^ https://japozo.dev%{REQUEST_URI} [R=301,L]
 
 # URL de la web antigua
 RewriteRule ^safeMode/?$ / [R=301,L]
+
+# Seguridad: solo HTTPS durante un mes y sin adivinar tipos de fichero
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=2592000"
+  <If "%{REQUEST_URI} !~ m#^/app(/|$)#">
+    Header always set X-Content-Type-Options "nosniff"
+  </If>
+</IfModule>
 
 # Caché: los ficheros de _astro llevan hash en el nombre y no cambian nunca; las
 # fuentes y el fondo no lo llevan, así que caducan al mes;

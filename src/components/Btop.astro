@@ -16,7 +16,7 @@ const skills = [
   { name: 'html · css · js', v: 89 },
   { name: es ? 'servidores' : 'servers', v: 78 },
   { name: 'astro', v: 70 },
-  { name: 'backend [wip]', v: 38 },
+  { name: 'laravel · livewire', v: 55 },
 ];
 
 const procs = [
@@ -42,7 +42,6 @@ const spark = (v: number) =>
           <li class="row" data-base={s.v}>
             <span class="row__name">{s.name}</span>
             <span class="row__spark" data-spark aria-hidden="true">{spark(s.v)}</span>
-            <span class="row__pct" data-pct>{s.v}%</span>
           </li>
         ))
       }
@@ -93,7 +92,7 @@ const spark = (v: number) =>
   }
   .row {
     display: grid;
-    grid-template-columns: minmax(0, 17ch) minmax(0, 1fr) 4.5ch;
+    grid-template-columns: minmax(0, 19ch) minmax(0, 1fr);
     gap: 1ch;
     align-items: center;
   }
@@ -111,10 +110,6 @@ const spark = (v: number) =>
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-  }
-  .row__pct {
-    text-align: right;
-    color: var(--fg);
   }
   .btop__procs li {
     display: grid;

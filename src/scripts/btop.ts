@@ -1,4 +1,4 @@
-// Anima la ventana btop: cada habilidad oscila alrededor de su valor y deja un rastro
+// Anima la ventana btop: la carga de cada fila oscila alrededor de su base y deja un rastro
 // de barras como las gráficas de CPU. Se pausa cuando no está en pantalla.
 
 const BLOCKS = '▁▂▃▄▅▆▇█';
@@ -10,7 +10,7 @@ export function initBtop(root: HTMLElement) {
   const rows = [...root.querySelectorAll<HTMLElement>('.row')].map((row) => {
     const spark = row.querySelector<HTMLElement>('[data-spark]')!;
     const base = Number(row.dataset.base);
-    return { spark, pct: row.querySelector<HTMLElement>('[data-pct]')!, base, hist: [] as number[] };
+    return { spark, base, hist: [] as number[] };
   });
   const procs = [...root.querySelectorAll<HTMLElement>('.btop__procs li')].map((li) => ({
     el: li.querySelector<HTMLElement>('[data-proc-cpu]')!,
@@ -40,7 +40,6 @@ export function initBtop(root: HTMLElement) {
     if (clock) clock.textContent = new Date().toLocaleTimeString('es-ES');
     rows.forEach((r) => {
       r.spark.textContent = r.hist.slice(-cols).map((h) => BLOCKS[Math.round((h / 100) * 7)]).join('').padStart(cols, BLOCKS[0]);
-      r.pct.textContent = `${Math.round(r.hist[r.hist.length - 1])}%`;
     });
     procs.forEach((p) => {
       p.el.textContent = Math.max(0, p.base + (Math.random() - 0.5) * p.base * 0.8).toFixed(1);
