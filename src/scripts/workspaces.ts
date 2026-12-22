@@ -27,9 +27,14 @@ export const onWorkspaceChange = (fn: (id: string) => void) => {
   fn(current);
 };
 
+// la portada va sin hash; un hash que no es de una sección cuenta como portada
+const urlFor = (id: string) => (id === WORKSPACES[0] ? location.pathname + location.search : `#${id}`);
+const sectionFromUrl = () => WORKSPACES.find((id) => `#${id}` === location.hash) ?? WORKSPACES[0];
+
 const setCurrent = (id: string) => {
   if (id === current) return;
   current = id;
+  history.replaceState(null, '', urlFor(id));
   listeners.forEach((fn) => fn(id));
 };
 
@@ -378,6 +383,8 @@ export function goToSection(id: string) {
 }
 
 export function initWorkspaces() {
+  setCurrent(sectionFromUrl());
+
   // modo cubo según el tamaño de pantalla; al cambiar se recoloca sin animación
   const mq = matchMedia(CUBE_MQ);
   const motion = matchMedia(MOTION_MQ);
@@ -434,13 +441,19 @@ export function initWorkspaces() {
     const id = a?.getAttribute('href')?.slice(1);
     if (!id || !WORKSPACES.includes(id)) return;
     e.preventDefault();
+    if (id !== current) history.pushState(null, '', urlFor(id));
     goToSection(id);
+  });
+
+  // atrás y adelante; en la página vertical el navegador ya recoloca el scroll
+  addEventListener('popstate', () => {
+    if (cubeOn() || swipeOn()) goToSection(sectionFromUrl());
   });
 
   // 1-4 como Super+1..4 y flechas para girar el cubo (fuera de campos de texto)
   document.addEventListener('keydown', (e) => {
     const target = e.target;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (target instanceof Element && target.matches('input, textarea, [contenteditable]')) return;
     const i = WORKSPACES.indexOf(current);
     if (cubeOn() && e.key.startsWith('Arrow')) {

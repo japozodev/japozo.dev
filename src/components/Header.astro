@@ -171,6 +171,21 @@ const other: Lang = lang === 'es' ? 'en' : 'es';
       btn.focus();
     }),
   );
+  menu.addEventListener('keydown', (e) => {
+    const i = items.indexOf(document.activeElement as HTMLButtonElement);
+    const last = items.length - 1;
+    const target: Record<string, number> = {
+      ArrowDown: i === last ? 0 : i + 1,
+      ArrowUp: i <= 0 ? last : i - 1,
+      ArrowLeft: i,
+      ArrowRight: i,
+      Home: 0,
+      End: last,
+    };
+    if (!(e.key in target)) return;
+    e.preventDefault();
+    items[target[e.key]]?.focus();
+  });
   document.addEventListener('click', (e) => {
     if (!menu.hidden && !(e.target as Element).closest('.theme-picker')) toggle(false);
   });

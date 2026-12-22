@@ -11,7 +11,8 @@ RewriteRule ^ https://japozo.dev%{REQUEST_URI} [R=301,L]
 # URL de la web antigua
 RewriteRule ^safeMode/?$ / [R=301,L]
 
-# Caché: los ficheros de _astro llevan hash en el nombre y no cambian nunca;
+# Caché: los ficheros de _astro llevan hash en el nombre y no cambian nunca; las
+# fuentes y el fondo no lo llevan, así que caducan al mes;
 # el HTML se revalida siempre para que se vea lo último publicado
 <IfModule mod_headers.c>
   <FilesMatch "\.html$">
@@ -19,5 +20,8 @@ RewriteRule ^safeMode/?$ / [R=301,L]
   </FilesMatch>
   <If "%{REQUEST_URI} =~ m#^/_astro/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <If "%{REQUEST_URI} =~ m#^/(fonts/|wallpaper\.svg$)#">
+    Header set Cache-Control "public, max-age=2592000"
   </If>
 </IfModule>

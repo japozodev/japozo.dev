@@ -2,6 +2,7 @@
 // de barras como las gráficas de CPU. Se pausa cuando no está en pantalla.
 
 const BLOCKS = '▁▂▃▄▅▆▇█';
+const HISTORY = 120; // muestras que se guardan por fila
 
 export function initBtop(root: HTMLElement) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,31 +17,46 @@ export function initBtop(root: HTMLElement) {
     base: Number(li.dataset.cpu),
   }));
 
-  // ancho de un carácter para saber cuántas barras caben
-  const probe = document.createElement('span');
-  probe.textContent = '0000000000';
-  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
-  rows[0]?.spark.appendChild(probe);
-  const ch = probe.getBoundingClientRect().width / 10 || 8;
-  probe.remove();
+  // cuántas barras caben; las gráficas de todas las filas miden lo mismo
+  const { spark } = rows[0];
+  const measure = () => {
+    const probe = document.createElement('span');
+    probe.textContent = '0'.repeat(100);
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+    spark.append(probe);
+    // offsetWidth no cuenta la escala con la que se abre la ventana
+    const ch = probe.offsetWidth / 100 || 8;
+    probe.remove();
+    return Math.max(4, Math.floor(spark.clientWidth / ch));
+  };
+  let cols = 0;
 
-  const tick = () => {
+  const sample = () =>
+    rows.forEach((r) => {
+      r.hist.push(Math.min(100, Math.max(5, r.base + (Math.random() - 0.5) * 18)));
+      if (r.hist.length > HISTORY) r.hist.shift();
+    });
+  const paint = () => {
     if (clock) clock.textContent = new Date().toLocaleTimeString('es-ES');
     rows.forEach((r) => {
-      const cols = Math.max(4, Math.floor(r.spark.clientWidth / ch));
-      const v = Math.min(100, Math.max(5, r.base + (Math.random() - 0.5) * 18));
-      r.hist.push(v);
-      if (r.hist.length > cols) r.hist.splice(0, r.hist.length - cols);
-      r.spark.textContent = r.hist.map((h) => BLOCKS[Math.round((h / 100) * 7)]).join('').padStart(cols, BLOCKS[0]);
-      r.pct.textContent = `${Math.round(v)}%`;
+      r.spark.textContent = r.hist.slice(-cols).map((h) => BLOCKS[Math.round((h / 100) * 7)]).join('').padStart(cols, BLOCKS[0]);
+      r.pct.textContent = `${Math.round(r.hist[r.hist.length - 1])}%`;
     });
     procs.forEach((p) => {
       p.el.textContent = Math.max(0, p.base + (Math.random() - 0.5) * p.base * 0.8).toFixed(1);
     });
   };
+  const tick = () => {
+    sample();
+    paint();
+  };
 
   // rellena el histórico para no empezar vacío
-  for (let i = 0; i < 120; i++) tick();
+  for (let i = 0; i < HISTORY; i++) sample();
+  new ResizeObserver(() => {
+    cols = measure();
+    paint();
+  }).observe(spark);
   if (reduce) return;
 
   let timer = 0;

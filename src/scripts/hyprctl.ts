@@ -30,7 +30,7 @@ export function hyprctl(args: string[], lang: 'es' | 'en'): string {
   const [sub, key, value] = args;
   switch (sub) {
     case 'keyword': {
-      const k = KEYWORDS[key];
+      const k = Object.hasOwn(KEYWORDS, key ?? '') ? KEYWORDS[key] : undefined;
       const n = Number(value);
       if (!k || value === undefined || Number.isNaN(n)) return USAGE[lang];
       const v = Math.min(k.max, Math.max(k.min, n));

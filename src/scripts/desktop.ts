@@ -28,11 +28,6 @@ export function initDesktop() {
   const spawn = (): boolean => {
     if (!kittyTpl || count() >= MAX_TILES) return false;
     const node = (kittyTpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
-    relayout(() => {
-      tiles.appendChild(node);
-      tiles.dataset.count = String(count());
-    });
-    requestAnimationFrame(() => node.classList.add('is-open'));
     const api = createTerminal(node, {
       close: async () => {
         node.classList.add('is-closing');
@@ -44,7 +39,14 @@ export function initDesktop() {
         mainTerm?.focus();
       },
     });
-    api?.focus();
+    relayout(() => {
+      // una ventana maximizada taparía la nueva
+      tiles.querySelector('.is-max')?.classList.remove('is-max');
+      tiles.appendChild(node);
+      tiles.dataset.count = String(count());
+      api?.focus();
+    });
+    requestAnimationFrame(() => node.classList.add('is-open'));
     return true;
   };
 

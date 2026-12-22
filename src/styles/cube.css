@@ -30,7 +30,8 @@ html.cube .footer {
 html.cube #main {
   position: fixed;
   inset: var(--header-h) 0 var(--statusbar-h) 0;
-  overflow: hidden;
+  /* clip: ni el foco ni un enlace con hash pueden desplazar el escenario */
+  overflow: clip;
   background: var(--bg);
 }
 /* el escritorio de detrás del cubo: liso, con scanlines de monitor CRT y una
@@ -634,4 +635,108 @@ html.cube .dock .term {
 html.cube .dock .btop__head--proc,
 html.cube .dock .btop__procs {
   display: none;
+}
+
+/* ---------- pantallas bajas (portátiles) ---------- */
+/* el cubo se encoge con el alto de la ventana: aquí gana el hueco de alrededor y los
+   textos pequeños se maquetan más grandes para que sigan siendo legibles */
+@media (max-height: 820px) {
+  html.cube {
+    --gap-y: 0.8rem;
+  }
+  html.cube .cube > .face > .section {
+    padding: 1.5rem 1.9rem;
+  }
+  html.cube .cube .sh {
+    margin-bottom: 0.9rem;
+  }
+  html.cube .cube .sh__cmd {
+    font-size: 0.9rem;
+  }
+  html.cube .cube .sh__lead {
+    font-size: 1.1rem;
+  }
+
+  html.cube .cube .hero__grid {
+    padding: 2.25rem 2.5rem 2rem;
+  }
+  html.cube .cube .hero__kicker {
+    font-size: 0.95rem;
+  }
+  html.cube .cube .hero__lead {
+    max-width: none;
+    font-size: 1.1rem;
+  }
+  html.cube .cube .hero__keys {
+    column-gap: 1rem;
+    font-size: 0.8rem;
+  }
+
+  html.cube .cube .card .window {
+    height: 11.6rem;
+  }
+  html.cube .cube .card .window__bar {
+    font-size: 0.88rem;
+  }
+  html.cube .cube .card__title {
+    font-size: 1.15rem;
+  }
+  html.cube .cube .card__top,
+  html.cube .cube .projects__more {
+    font-size: 0.88rem;
+  }
+  html.cube .cube .tag {
+    font-size: 0.84rem;
+  }
+  html.cube .cube .card__desc {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+  html.cube .cube .peek__body {
+    gap: 0.35rem;
+    padding: 0.4rem 0.9rem;
+  }
+  html.cube .cube .peek__desc {
+    font-size: 0.88rem;
+    line-height: 1.36;
+  }
+  html.cube .cube .peek__meta {
+    gap: 0.2rem;
+    font-size: 0.82rem;
+  }
+  html.cube .cube .peek__meta .tag {
+    font-size: 0.78rem;
+  }
+
+  html.cube .cube .about__grid {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 0.6rem 1.3rem;
+  }
+  html.cube .cube .about__text {
+    font-size: 0.98rem;
+    line-height: 1.42;
+  }
+  html.cube .cube .about__panel {
+    padding-top: 0.6rem;
+    font-size: 0.92rem;
+  }
+  html.cube .cube .pkgs {
+    gap: 0.1rem 1.75rem;
+  }
+
+  html.cube .cube .row dt {
+    font-size: 1.05rem;
+  }
+  html.cube .cube .row dd {
+    font-size: 1.15rem;
+  }
+
+  html.cube .lid__board {
+    width: 43.5rem;
+    padding-inline: 1rem;
+  }
+  html.cube .lid__log {
+    font-size: 0.82rem;
+  }
 }

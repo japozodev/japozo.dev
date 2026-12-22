@@ -138,6 +138,8 @@ const SECTIONS: Record<string, string> = {
   contact: 'contacto',
 };
 
+const sectionFor = (name: string) => (Object.hasOwn(SECTIONS, name) ? SECTIONS[name] : undefined);
+
 const COMMANDS = [
   'help', 'whoami', 'fastfetch', 'ls', 'cat bio.txt', 'cd', 'email', 'github', 'linkedin',
   'tema', 'theme', 'kitty', 'cube', 'cmatrix', 'cava', 'hyprctl', 'lang', 'history', 'date', 'clear',
@@ -177,6 +179,10 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
   let skipBoot = false;
   // efecto a pantalla completa en curso (cmatrix, cava); se para con cualquier tecla
   let stopEffect: (() => void) | null = null;
+  const haltEffect = () => {
+    stopEffect?.();
+    stopEffect = null;
+  };
 
   const scrollDown = () => (term.scrollTop = term.scrollHeight);
 
@@ -203,7 +209,10 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
   // exit o el botón de cerrar: una kitty se cierra sin más; la terminal principal
   // pregunta antes de abandonar la página
   const quit = () => {
-    if (opts.close) return opts.close();
+    if (opts.close) {
+      haltEffect();
+      return opts.close();
+    }
     if (!confirm(T.exitConfirm)) {
       print(T.exit, 'c-magenta');
       return goTo('contacto');
@@ -237,9 +246,10 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
     const arg = args.join(' ');
     const c = cmd.toLowerCase();
 
-    if (SECTIONS[c] && c !== '~') {
+    const section = sectionFor(c);
+    if (section && c !== '~') {
       print(T.going(c), 'c-muted');
-      return goTo(SECTIONS[c]);
+      return goTo(section);
     }
 
     switch (c) {
@@ -257,7 +267,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
       case 'cat':
         return /^bio/.test(arg) ? print(T.readme) : print(`cat: ${esc(arg || '')}: No such file or directory`, 'c-danger');
       case 'cd': {
-        const target = SECTIONS[arg.replace(/\/$/, '').toLowerCase() || '~'];
+        const target = sectionFor(arg.replace(/\/$/, '').toLowerCase() || '~');
         if (!target) return print(T.cdBad(esc(arg)), 'c-danger');
         print(T.going(esc(arg || '~')), 'c-muted');
         return goTo(target);
@@ -441,8 +451,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
   input.addEventListener('keydown', (e) => {
     if (stopEffect) {
       e.preventDefault();
-      stopEffect();
-      stopEffect = null;
+      haltEffect();
       return;
     }
     if (e.key === 'ArrowUp' && history.length) {
@@ -474,10 +483,7 @@ export function createTerminal(root: HTMLElement, opts: TerminalOptions = {}): T
 
   // click en la terminal = foco al input (sin robar la selección de texto); también corta efectos
   term.addEventListener('click', () => {
-    if (stopEffect) {
-      stopEffect();
-      stopEffect = null;
-    }
+    haltEffect();
     if (!getSelection()?.toString()) input.focus({ preventScroll: true });
   });
 
